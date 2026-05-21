@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # CustomerIQ — Sistema Interactivo de Análisis de Clientes con ML
 
 Aplicación web interactiva construida con **Streamlit** para análisis completo de datasets de clientes: exploración, limpieza, segmentación (clustering) y clasificación supervisada, con interpretación orientada a gerencia.
@@ -99,3 +100,6 @@ CustomerIQ/
 ## Dataset de ejemplo
 
 Puedes usar el dataset **Mall Customers** (disponible en Kaggle) para probar la aplicación. Cualquier dataset tabular con al menos una columna numérica y una columna objetivo binaria o multiclase funciona.
+=======
+# CustomerIQ_dev
+>>>>>>> 481697796888cb3234f81f9b8f226067c856c4c6
