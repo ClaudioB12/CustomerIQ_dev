@@ -22,7 +22,7 @@ from src.visualizer import (
 
 st.set_page_config(page_title="Comparación — CustomerIQ", layout="wide")
 
-st.title("📊 Comparación de Modelos")
+st.title("Comparación de Modelos")
 
 if st.session_state.get("X_train") is None:
     st.warning("Completa la partición en la página **4 — Partición**.")

@@ -13,7 +13,7 @@ from src.data_profiler import profile_dataset
 
 st.set_page_config(page_title="Limpieza — CustomerIQ", layout="wide")
 
-st.title("🧹 Limpieza de Datos")
+st.title("Limpieza de Datos")
 
 if st.session_state.get("df_raw") is None:
     st.warning("Primero debes cargar un dataset en la página **1 — Cargar Datos**.")

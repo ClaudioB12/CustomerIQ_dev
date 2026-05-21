@@ -25,7 +25,7 @@ from src.visualizer import (
 
 st.set_page_config(page_title="Clasificación — CustomerIQ", layout="wide")
 
-st.title("🤖 Clasificación Supervisada")
+st.title("Clasificación Supervisada")
 
 if st.session_state.get("X_train") is None:
     st.warning(

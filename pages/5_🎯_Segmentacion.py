@@ -27,7 +27,7 @@ from src.visualizer import (
 
 st.set_page_config(page_title="Segmentación — CustomerIQ", layout="wide")
 
-st.title("🎯 Segmentación de Clientes")
+st.title("Segmentación de Clientes")
 
 if st.session_state.get("df_raw") is None:
     st.warning("Primero debes cargar un dataset en la página **1 — Cargar Datos**.")

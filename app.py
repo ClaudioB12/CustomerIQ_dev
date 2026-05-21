@@ -4,7 +4,6 @@ import streamlit as st
 
 st.set_page_config(
     page_title="CustomerIQ — Análisis de Clientes con ML",
-    page_icon="🧠",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -39,7 +38,7 @@ for key, default in _defaults.items():
 # Contenido de la página principal
 # ---------------------------------------------------------------------------
 
-st.title("🧠 CustomerIQ")
+st.title(" CustomerIQ")
 st.subheader("Sistema Interactivo de Análisis de Clientes con Machine Learning")
 
 st.markdown("""
