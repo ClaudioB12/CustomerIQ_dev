@@ -86,12 +86,13 @@ def _sanitize(text: str) -> str:
 
 
 # Rutas de fuentes Arial en Windows
-_FONT_DIR   = r"C:\Windows\Fonts"
-_ARIAL_R    = os.path.join(_FONT_DIR, "arial.ttf")
-_ARIAL_B    = os.path.join(_FONT_DIR, "arialbd.ttf")
-_ARIAL_I    = os.path.join(_FONT_DIR, "ariali.ttf")
-_ARIAL_BI   = os.path.join(_FONT_DIR, "arialbi.ttf")
-_USE_ARIAL  = os.path.exists(_ARIAL_R)
+_FONT_DIR    = r"C:\Windows\Fonts"
+_ARIAL_R     = os.path.join(_FONT_DIR, "arial.ttf")
+_ARIAL_B     = os.path.join(_FONT_DIR, "arialbd.ttf")
+_ARIAL_I     = os.path.join(_FONT_DIR, "ariali.ttf")
+_ARIAL_BI    = os.path.join(_FONT_DIR, "arialbi.ttf")
+_USE_ARIAL   = os.path.exists(_ARIAL_R)
+_USE_ARIAL_BI = _USE_ARIAL and os.path.exists(_ARIAL_BI)
 
 st.set_page_config(page_title="Reporte — CustomerIQ", layout="wide")
 
@@ -276,7 +277,14 @@ class _PDF(FPDF):
 
     def _sf(self, style: str = "", size: int = 10):
         """Atajo para set_font con la fuente activa."""
+        # Fall back to B if BI variant wasn't registered
+        if self._fn == "Arial" and style == "BI" and not _USE_ARIAL_BI:
+            style = "B"
         self.set_font(self._fn, style=style, size=size)
+
+    def _avail_w(self) -> float:
+        """Ancho disponible desde la posición x actual hasta el margen derecho."""
+        return self.w - self.r_margin - self.x
 
     def _cell(self, w, h, txt, **kw):
         """cell() con sanitización automática de texto."""
@@ -302,18 +310,20 @@ class _PDF(FPDF):
         self._cell(0, 10, f"Pagina {self.page_no()}/{{nb}} - CustomerIQ", align="C")
 
     def section_title(self, text: str):
+        self.set_x(self.l_margin)
         self._sf("B", 12)
         self.set_fill_color(220, 230, 245)
         self.set_text_color(15, 52, 96)
-        self._cell(0, 8, text, fill=True, new_x="LMARGIN", new_y="NEXT")
+        self._cell(self._avail_w(), 8, text, fill=True, new_x="LMARGIN", new_y="NEXT")
         self.set_text_color(0, 0, 0)
         self.ln(2)
 
     def kv_row(self, key: str, value: str):
+        self.set_x(self.l_margin)   # Siempre empezar en margen izquierdo
         self._sf("B", 10)
-        self._cell(70, 7, key + ":")
+        self._cell(70, 7, key + ":", new_x="RIGHT", new_y="TOP")
         self._sf("", 10)
-        self._mcell(0, 7, str(value))
+        self._mcell(self._avail_w(), 7, str(value))
 
     def table(self, headers: list[str], rows: list[list], col_widths: list[float] | None = None):
         """Tabla con cabecera azul y filas alternadas."""
@@ -442,8 +452,8 @@ def _generate_pdf_report() -> bytes:
         if chart_bytes:
             pdf.section_title("4. Gráfico comparativo de métricas")
             chart_buf = io.BytesIO(chart_bytes)
-            # fpdf2 acepta BytesIO directamente
             pdf.image(chart_buf, x=15, w=pdf.w - 30)
+            pdf.set_x(pdf.l_margin)  # reset x tras imagen
             pdf.ln(4)
 
     # ---- SECCIÓN 3: Segmentación ----
@@ -462,7 +472,8 @@ def _generate_pdf_report() -> bytes:
 
         pdf._sf("I", 9)
         pdf.set_text_color(80, 80, 80)
-        pdf._mcell(0, 6,
+        pdf.set_x(pdf.l_margin)
+        pdf._mcell(pdf.w - pdf.l_margin - pdf.r_margin, 6,
             "El Silhouette Score varia entre -1 y 1. "
             "Valores cercanos a 1 indican clusteres bien definidos y separados."
         )
@@ -528,11 +539,14 @@ def _generate_pdf_report() -> bytes:
                     f"  - Un sistema que predice siempre la clase mas comun acertaria el {bl_acc:.1%}.",
                     f"  - '{nombre}' mejora en {mejora:+.1f} puntos porcentuales ({calidad} mejora).",
                 ]
+            _full_w = pdf.w - pdf.l_margin - pdf.r_margin
             for line in lines:
-                pdf._mcell(0, 6, line)
+                pdf.set_x(pdf.l_margin)
+                pdf._mcell(_full_w, 6, line)
     else:
         pdf._sf("I", 10)
-        pdf._mcell(0, 7,
+        pdf.set_x(pdf.l_margin)
+        pdf._mcell(pdf.w - pdf.l_margin - pdf.r_margin, 7,
             "No hay modelos entrenados. Completa las paginas de Clasificacion para generar esta seccion.")
 
     pdf.ln(6)

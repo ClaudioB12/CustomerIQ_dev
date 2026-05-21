@@ -11,6 +11,14 @@ import streamlit as st
 from src.cleaner import handle_missing, handle_outliers, outlier_summary, remove_duplicates
 from src.data_profiler import profile_dataset
 
+
+def _try_numeric(val: str):
+    """Intenta convertir string a número, si falla retorna el string."""
+    try:
+        return float(val)
+    except ValueError:
+        return val
+
 st.set_page_config(page_title="Limpieza — CustomerIQ", layout="wide")
 
 st.title("Limpieza de Datos")
@@ -163,11 +171,3 @@ elif st.session_state.df_clean is not None:
         st.metric("Filas originales", f"{df_raw.shape[0]:,}")
     with col_b:
         st.metric("Filas tras limpieza", f"{st.session_state.df_clean.shape[0]:,}")
-
-
-def _try_numeric(val: str):
-    """Intenta convertir string a número, si falla retorna el string."""
-    try:
-        return float(val)
-    except ValueError:
-        return val

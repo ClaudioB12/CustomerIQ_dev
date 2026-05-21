@@ -103,10 +103,6 @@ with tab_dt:
 
         # Métricas
         st.markdown("#### Métricas de rendimiento")
-        cols_m = st.columns(4)
-        for i, (split_name, mets) in enumerate([("Train", metrics_train), ("Val", metrics_val), ("Test", metrics_test)]):
-            pass
-
         tab_m1, tab_m2, tab_m3 = st.tabs(["Train", "Validación", "Test"])
         for tab, mets, split_name in [
             (tab_m1, metrics_train, "Train"),
@@ -253,7 +249,7 @@ else:
     if st.button("Predecir", key="predict_single"):
         pred, proba = predict_single(
             chosen_model,
-            scaler=None,  # Ya escalado en session_state
+            scaler=st.session_state.get("scaler"),
             feature_values=input_values,
             feature_names=feature_names,
         )
